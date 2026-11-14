@@ -141,6 +141,7 @@ import TableOfContents from './components/TableOfContents.vue';
 import TemplateModal from './components/TemplateModal.vue';
 import AIPanel from './components/AIPanel.vue';
 import AISettingsModal from './components/AISettingsModal.vue';
+import { resetTreeExpansion } from './services/treeState';
 
 const files        = ref([]);
 const currentFile  = ref(null);
@@ -258,6 +259,8 @@ async function loadFolder(folderPath) {
 async function openFolder() {
   const folderPath = await window.electronAPI.openFolder();
   if (!folderPath) return;
+  // À l'ouverture explicite d'un dossier, l'arborescence repart repliée
+  resetTreeExpansion();
   await loadFolder(folderPath);
 }
 
@@ -313,6 +316,7 @@ function closeFolder() {
   if (fileTree.value) {
     window.electronAPI.unwatchFolder(fileTree.value.path);
     fileTree.value = null;
+    resetTreeExpansion();
     saveSession();
   }
 }

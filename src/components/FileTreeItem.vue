@@ -73,17 +73,25 @@
 </template>
 
 <script setup>
-import { ref, nextTick } from 'vue';
+import { computed, ref, nextTick } from 'vue';
+import { isTreeExpanded, setTreeExpanded } from '../services/treeState';
 
 const props = defineProps({
   item: { type: Object, required: true },
   depth: { type: Number, default: 0 },
-  currentFile: { type: String, default: null }
+  currentFile: { type: String, default: null },
+  // Les sous-dossiers sont repliés par défaut ; seul le dossier racine est déplié.
+  defaultOpen: { type: Boolean, default: false }
 });
 
 const emit = defineEmits(['select-file']);
 
-const isOpen = ref(true);
+// L'état déplié/replié est global et persisté, pour ne pas être perdu quand le
+// renderer est rechargé (ex. après une mise en veille de l'ordinateur).
+const isOpen = computed({
+  get: () => isTreeExpanded(props.item.path, props.defaultOpen),
+  set: (open) => setTreeExpanded(props.item.path, open)
+});
 const isEditing = ref(false);
 const editName = ref('');
 const editInput = ref(null);

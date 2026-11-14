@@ -79,6 +79,7 @@
           <FileTreeItem
             :item="fileTree"
             :currentFile="currentFile"
+            default-open
             @select-file="$emit('select-file', $event)"
           />
         </div>
@@ -115,7 +116,19 @@ defineProps({
 
 defineEmits(['open-files', 'open-folder', 'select-file', 'new-file', 'close-file', 'close-folder']);
 
-const sidebarWidth = ref(230);
+const SIDEBAR_WIDTH_KEY = 'sidebar_width';
+const MIN_WIDTH = 180;
+const MAX_WIDTH = 600;
+const DEFAULT_WIDTH = 230;
+
+const clampWidth = (width) => Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width));
+
+const loadSidebarWidth = () => {
+  const saved = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY));
+  return Number.isFinite(saved) && saved > 0 ? clampWidth(saved) : DEFAULT_WIDTH;
+};
+
+const sidebarWidth = ref(loadSidebarWidth());
 const isResizing = ref(false);
 const isOpen = ref(true);
 const activeTab = ref('files');
@@ -131,10 +144,7 @@ const startResize = (e) => {
 const doResize = (e) => {
   if (!isResizing.value) return;
   // e.clientX donne la position de la souris par rapport au bord gauche de l'écran (qui correspond au bord gauche de la sidebar)
-  let newWidth = e.clientX;
-  if (newWidth < 180) newWidth = 180; // Largeur minimale
-  if (newWidth > 600) newWidth = 600; // Largeur maximale
-  sidebarWidth.value = newWidth;
+  sidebarWidth.value = clampWidth(e.clientX);
 };
 
 const stopResize = () => {
@@ -143,6 +153,8 @@ const stopResize = () => {
   document.removeEventListener('mouseup', stopResize);
   document.body.style.cursor = '';
   document.body.style.userSelect = '';
+  // Conserve la largeur choisie pour les prochains lancements
+  localStorage.setItem(SIDEBAR_WIDTH_KEY, String(sidebarWidth.value));
 };
 </script>
 
